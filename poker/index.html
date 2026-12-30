@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Topplisten</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Direkte toppliste for pokerkvelden.">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#35102e;--deep:#260a21;--ink:#fff1ec;--soft:#e3b9c4;--coral:#ff7a66;--ice:#cfe6f2;--line:#7d4a6d;--n:8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;min-height:100dvh;background:linear-gradient(var(--sky) 60%,var(--deep)) fixed;color:var(--ink);font:17px/1.4 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto 1fr auto}
+[hidden]{display:none!important}
+h1,h2,p,ol{margin:0;padding:0}ol{list-style:none}
+h1,h2{line-height:1.05;letter-spacing:-.02em;overflow-wrap:break-word}
+#sky{position:fixed;inset:0 0 auto;width:100%;height:46vh;opacity:.3;pointer-events:none;z-index:-1}
+header,main,footer{width:100%;max-width:1500px;margin:auto;padding-inline:max(16px,2.5vw)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:clamp(150px,20vh,190px);padding-block:14px}
+h1{font-size:clamp(28px,5vw,64px)}
+#pot{flex:none;background:var(--ice);color:#2b0a1f;border-radius:20px;padding:10px 20px;font-weight:700;line-height:1.1;animation:pop .6s}
+#pot b{display:block;font-size:clamp(32px,min(5vw,9vh),64px);letter-spacing:-.02em}
+main{align-self:start}
+#list{display:grid;gap:6px}
+#list li{--f:clamp(20px,calc((100dvh - 290px)/var(--n)*.5),54px);position:relative;overflow:hidden;display:grid;grid-template-columns:1.5em minmax(0,1fr) auto;align-items:center;column-gap:.4em;height:clamp(40px,calc((100dvh - 290px)/var(--n) - 6px),108px);padding-inline:.6em;border-radius:16px;background:var(--deep);font-size:var(--f);font-weight:700;line-height:1.05}
+#list li>*{position:relative}
+#list .bar{position:absolute;inset:0;background:#6b3a63;transform-origin:0 50%;transition:transform 1s}
+#list li:first-child .bar{background:#a63f55}
+#list .r{color:#ffa596;font-variant-numeric:tabular-nums}
+#list .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#list .nm small{display:block;font-size:max(13px,.38em);font-weight:500;color:#f0d3db;letter-spacing:0}
+#list .t{font-variant-numeric:tabular-nums;text-align:end}
+#list .mv{font-size:.7em;margin-inline-end:.7em;color:var(--ice);vertical-align:middle}
+#list .mv.dn{color:#ffa596}
+#list li.up{z-index:2;box-shadow:0 0 0 4px var(--ice)}
+#list li.off{opacity:.55}
+#wait{max-width:620px;margin:6vh auto;display:grid;gap:14px;font-size:20px}
+footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px 14px;color:var(--soft);font-size:15px}
+.row{display:flex;gap:10px}
+button{font:inherit;font-weight:700;min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+#sent{background:var(--ice);color:#2b0a1f;border-radius:16px;padding:14px 18px;font-weight:700;margin-bottom:12px}
+#sent.wait{background:#ffd66b}
+dialog{border:0;border-radius:20px;background:var(--ink);color:#2b0a1f;padding:24px;width:min(400px,calc(100vw - 32px))}
+dialog::backdrop{background:#1a0616cc}dialog button{color:#2b0a1f;margin-top:14px}
+#qr{background:#fff;border-radius:10px;padding:8px;margin-top:14px;line-height:0}#qr svg{width:100%;height:auto}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media(max-width:600px){header{align-items:flex-start;min-height:128px}#pot{padding:8px 14px}#list li{--f:22px;height:60px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<svg id="sky" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="works" stroke-linecap="round"></g></svg>
+<header><h1 id="name">Topplisten</h1><div id="pot" hidden>Potten nå<b id="potN"></b><span id="potT"></span></div></header>
+<main>
+<p id="sent" role="status" hidden></p>
+<div id="wait"><h2 id="wH">Venter på første oppdatering</h2><p id="wP">Listen dukker opp her så snart noen sender den fra Pokerbordet. La siden stå åpen.</p></div>
+<ol id="list" aria-label="Toppliste"></ol>
+</main>
+<footer><span id="status" role="status"></span><span class="row" id="tools"><button id="inv">QR-kode</button><button id="full">Fullskjerm</button></span></footer>
+<dialog id="dlg" aria-labelledby="dH"><h2 id="dH">Følg med på mobilen</h2><div id="qr" role="img" aria-label="QR-kode til topplisten"></div><button id="dX">Lukk</button></dialog>
+<script src="qrcode-1.4.4.js"></script><script src="peerjs-1.5.5.min.js"></script>
+<script>
+{
+// Skjermene kobles direkte til hverandre (WebRTC). Den første skjermen er knutepunkt; faller den ut, tar en annen over.
+// Lenken fra Pokerbordet har en hemmelig nøkkel. Rommet er nøkkelens SHA-256, så de som bare har visningslenken, kan ikke endre listen.
+const $=i=>document.getElementById(i),fmt=n=>Number(n).toLocaleString('nb-NO',{maximumFractionDigits:2});
+const H=new URLSearchParams(location.hash.slice(1)),SECRET=/^[a-z0-9]{20,40}$/.test(H.get('send')||'')?H.get('send'):null;
+let room=/^[a-f0-9]{32}$/.test(H.get('lag')||'')?H.get('lag'):null,S=null;
+const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
+const n0=x=>typeof x==='number'&&isFinite(x)&&x>=0?x:null;
+const clean=s=>{if(!s||typeof s!=='object'||!n0(s.t)||s.t>Date.now()+864e5||!Array.isArray(s.p))return null;
+  return{t:s.t,n:String(s.n||'Pokerkveld').slice(0,50),p:s.p.slice(0,60).filter(Array.isArray).map(r=>[String(r[0]).slice(0,30),String(r[1]||'?').slice(0,30),n0(r[2]),n0(r[3]),r[4]?1:0]),k:Array.isArray(s.k)&&n0(s.k[0])!=null?[n0(s.k[0]),n0(s.k[1])||0]:null,m:n0(s.m)}};
+const key=()=>'poker-'+room;
+const save=()=>{try{localStorage.setItem(key(),JSON.stringify(S))}catch{}};
+const view=()=>location.href.split('#')[0]+'#lag='+room;
+function take(s){s=clean(s);if(!s||(S&&s.t<=S.t))return false;const old=S;S=s;save();draw(old);return true}
+
+/* visning */
+const order=s=>s.p.map(([id,name,total,at,out])=>({id,name,total,at,out})).sort((a,b)=>a.out-b.out||(b.total??-1)-(a.total??-1)||(a.at||0)-(b.at||0));
+const ago=at=>{const m=Math.max(0,Math.floor((Date.now()-at)/6e4));return m<1?'akkurat nå':m<60?m+' min siden':Math.floor(m/60)+' t '+m%60+' min siden'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,li=new Map;
+function roll(el,to){const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(from===to||calm){el.textContent=fmt(to);return}const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-(1-k)**3;el.textContent=fmt(k<1?Math.round(from+(to-from)*e):to);if(k<1)el._r=requestAnimationFrame(f)};el._r=requestAnimationFrame(f)}
+function draw(old){
+  $('wait').hidden=!!S;if(!S)return;
+  $('name').textContent=S.n;document.title=S.n;
+  const L=order(S),was=old?new Map(order(old).filter(p=>p.total!=null&&!p.out).map((p,i)=>[p.id,i])):new Map,top=Math.max(1,...L.map(p=>p.out?0:p.total||0));
+  document.documentElement.style.setProperty('--n',Math.max(5,L.length));
+  const y=new Map;for(const[id,e]of li)y.set(id,e.getBoundingClientRect().top);
+  const ids=new Set(L.map(p=>p.id));for(const[id,e]of li)if(!ids.has(id)){e.remove();li.delete(id)}
+  L.forEach((p,i)=>{
+    let e=li.get(p.id);
+    if(!e){e=document.createElement('li');e.innerHTML='<i class="bar"></i><span class="r"></span><span class="nm"><span></span><small></small></span><span class="t"><span class="mv"></span><span class="v"></span></span>';li.set(p.id,e)}
+    const q=s=>e.querySelector(s),on=p.total!=null&&!p.out,d=on&&was.has(p.id)?was.get(p.id)-i:0;
+    q('.r').textContent=on?i+1:'–';q('.nm span').textContent=p.name;e._at=on?p.at:0;q('small').textContent=p.out?'Ute av spillet':'';
+    q('.bar').style.transform=`scaleX(${on?p.total/top:0})`;
+    if(on)roll(q('.v'),p.total);else{cancelAnimationFrame(q('.v')._r);q('.v')._v=undefined;q('.v').textContent=p.out?'Ute':'–'}
+    q('.mv').textContent=d>0?'▲ '+d:d<0?'▼ '+-d:'';q('.mv').classList.toggle('dn',d<0);
+    e.classList.toggle('off',!!p.out);
+    if(d>0){e.classList.add('up');clearTimeout(e._u);e._u=setTimeout(()=>e.classList.remove('up'),5000)}
+    if($('list').children[i]!==e)$('list').insertBefore(e,$('list').children[i]||null)});
+  if(!calm)for(const[id,e]of li)if(y.has(id)){const d=y.get(id)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.3,.9,.3,1)'})}
+  tick()}
+function tick(){
+  if(!S)return;for(const e of li.values())if(e._at)e.querySelector('small').textContent='telt '+ago(e._at);
+  const on=S.p.filter(r=>r[2]!=null&&!r[4]),avg=on.reduce((a,r)=>a+r[2],0)/(on.length||1),lim=S.m??avg/2;
+  const big=!!S.k&&S.k[0]>0&&S.k[0]>=lim&&Date.now()-S.k[1]<6e5;
+  $('pot').hidden=!big;if(big){roll($('potN'),S.k[0]);$('potT').textContent=ago(S.k[1])}}
+setInterval(tick,5000);
+
+/* forbindelse */
+let peer,conns=new Set,timer,gen=0,line='',delivered=false;
+const say=t=>{line=t;$('status').textContent=t};
+const mk=id=>new Peer(id,{debug:0,...window.POKER_PEER});
+const retry=(g,ms)=>{if(g!==gen)return;gen++;try{peer?.destroy()}catch{}conns.clear();clearTimeout(timer);timer=setTimeout(start,ms)};
+const cast=()=>{for(const c of conns)if(c.open)c.send({s:S})};
+function start(){SECRET?join():hub()}
+function hub(){
+  const g=++gen,p=peer=mk(room);
+  p.on('open',()=>{if(g===gen)say('Klar. La siden stå åpen.')});
+  p.on('error',e=>{if(g!==gen)return;if(e.type==='unavailable-id'){p.destroy();join()}else if(e.type!=='webrtc'&&e.type!=='peer-unavailable'){say('Kobler til …');retry(g,5000)}});
+  p.on('disconnected',()=>{if(g===gen){say('Mistet nettet. Kobler til igjen …');retry(g,4000)}});
+  p.on('connection',c=>{conns.add(c);const bye=()=>conns.delete(c);c.on('close',bye);c.on('error',bye);
+    c.on('open',()=>{if(S)c.send({s:S})});
+    c.on('data',async m=>{if(!m||typeof m!=='object')return;if(m.ping)return c.send({pong:1});
+      if(typeof m.key==='string'&&m.key.length<=40&&await sha(m.key)===room){if(take(m.s))cast();c.send({ok:m.s?.t})}})})}
+function join(){
+  const g=++gen,p=peer=mk(undefined);let seen=Date.now(),beat;
+  const end=ms=>{clearInterval(beat);clearTimeout(lim);if(g===gen){if(SECRET&&!delivered)note(false);retry(g,ms??1000+Math.random()*3000)}},lim=setTimeout(end,15000);
+  p.on('error',()=>end());p.on('disconnected',()=>end());
+  p.on('open',()=>{const c=p.connect(room,{reliable:true});
+    c.on('open',()=>{clearTimeout(lim);seen=Date.now();if(SECRET)c.send({key:SECRET,s:S});else say('Klar. La siden stå åpen.');
+      beat=setInterval(()=>{if(Date.now()-seen>25000)return end(500);c.send({ping:1})},8000)});
+    c.on('data',m=>{seen=Date.now();if(m?.s)take(m.s);if(m?.ok&&SECRET){delivered=true;note(true)}});
+    c.on('close',()=>end());c.on('error',()=>end())})}
+function note(ok){$('sent').hidden=false;$('sent').className=ok?'':'wait';$('sent').textContent=ok?'Sendt til skjermen. Du kan lukke denne siden.':'Finner ingen åpen skjerm ennå. Åpne topplisten på skjermen, så sendes den av seg selv så lenge denne siden er åpen.'}
+
+let lock;const awake=async()=>{try{if(document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!room)return;awake();tick();if(!peer||peer.disconnected||peer.destroyed){clearTimeout(timer);start()}});
+$('full').hidden=!document.documentElement.requestFullscreen;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+$('inv').onclick=()=>{const q=qrcode(0,'M');q.addData(view());q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('dlg').showModal()};
+$('dX').onclick=()=>$('dlg').close();
+addEventListener('hashchange',()=>location.reload());
+
+$('works').innerHTML=[[400,120,100,'#ff7a66','#ffd3a8',22],[180,150,70,'#cfe6f2','#ffffff',16],[640,130,80,'#ff9fc0','#ffe3ec',18]].map(([x,y,q,c,d,n])=>Array.from({length:n},(_,i)=>{const a=i/n*6.283,k=i%2?.68:1,p=(f,g=0)=>(x+Math.cos(a)*q*f*k).toFixed(1)+' '+(y+Math.sin(a)*q*f*k+g).toFixed(1);return`<path d="M${p(.25)}Q${p(.7)} ${p(1,q*.12)}" fill="none" stroke="${i%2?d:c}" stroke-width="${(q/26).toFixed(1)}"/>`}).join('')).join('');
+
+(async()=>{
+  if(SECRET)room=await sha(SECRET);
+  if(!room){$('wH').textContent='Lenken mangler pokerlaget';$('wP').textContent='Åpne lenken du har fått, eller skann QR-koden på nytt.';$('tools').hidden=true;return}
+  if(SECRET){$('tools').hidden=true;try{const b=atob((H.get('d')||'').replace(/-/g,'+').replace(/_/g,'/'));S=clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))))}catch{}
+    if(!S){$('wH').textContent='Lenken er ødelagt';$('wP').textContent='Gå tilbake til Pokerbordet og send på nytt.';return}
+    $('sent').hidden=false;$('sent').className='wait';$('sent').textContent='Sender til skjermen …'}
+  else try{S=clean(JSON.parse(localStorage.getItem(key())))}catch{}
+  draw();say(SECRET?'':'Kobler til …');awake();start()})();
+}
+</script></body></html>
