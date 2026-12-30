@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="nb"><head><meta charset="utf-8">
+<title>Topp 5 på nyttårsaften</title>
+<meta name="claude:search" content="A New Year's Eve party game in Norwegian. A host names the party and shares a link or QR code. Each guest picks a name and writes, on their own phone, a top 5 list for the year that has gone and a top 5 for the year ahead. When everyone has handed in, a slideshow shows each person's lists, first the old year, then the new. Plum night sky with fireworks over snowy cabins.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Skriv topp 5 fra 2026 og topp 5 for 2027.">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--sky:#35102e;--deep:#260a21;--ink:#fff1ec;--soft:#e3b9c4;--coral:#ff7a66;--ice:#cfe6f2;--line:#7d4a6d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.5 'Familjen Grotesk',system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2{font-weight:700;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(36px,7vw,52px)}
+button{font:inherit;font-weight:700;min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--soft)}
+button.main{background:var(--coral);border-color:var(--coral);color:#2b0a1f}
+button.main:hover{background:#ff9585;border-color:#ff9585}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.wrap{max-width:680px;margin:auto;padding:0 20px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+#art{display:block;width:100%;height:min(44vh,400px);background:var(--sky)}
+#home{min-height:100%;background:linear-gradient(var(--sky) 60%,var(--deep))}
+#home .wrap{padding-top:24px;padding-bottom:48px;display:grid;gap:20px}
+#people li{display:flex;align-items:center;gap:4px;border-top:1px solid var(--line);padding:4px 0}
+#people li span{flex:1;font-weight:700;font-size:19px;overflow-wrap:anywhere}
+#people button{border:0;padding:8px 12px;font-weight:500;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+#thanks{background:var(--ice);color:#2b0a1f;border-radius:14px;padding:14px 18px;font-weight:700}
+#share{display:grid;grid-template-columns:148px minmax(0,1fr);gap:20px;align-items:center;background:var(--deep);border-radius:18px;padding:18px}
+#qr{background:#fff;border-radius:10px;padding:8px;line-height:0}#qr svg{width:100%;height:auto}
+#share h2{font-size:22px}#share p{margin:8px 0 12px;font-size:16px;color:var(--soft)}
+#link{margin-top:12px;font-size:14px;grid-column:1/-1;color:var(--soft)}
+@media(max-width:420px){#share{grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px}}
+#status{color:var(--soft);font-size:15px}
+form.wrap,#sent .wrap{padding-top:32px;padding-bottom:48px;display:grid;gap:22px}
+label{font-weight:700}
+input,textarea{font:inherit;font-size:18px;width:100%;color:var(--ink);background:var(--deep);border:2px solid var(--line);border-radius:12px;padding:11px 14px;resize:none;field-sizing:content;display:block}
+input:focus,textarea:focus{border-color:var(--ice);outline:0}
+#name,#party{margin-top:6px}
+#fields{display:grid;gap:12px}
+#fields li{display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center}
+.n{font-weight:700;font-size:26px;color:var(--coral);font-variant-numeric:tabular-nums}
+#err{color:#ffc2b8;font-weight:700}
+#show{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;transition:background .4s}
+#show.next{background:#123f55}
+#stage{overflow-y:auto;display:grid;padding:28px max(6vw,20px)}
+#slide{margin:auto;width:100%;max-width:1100px}
+#slide p{font-size:clamp(18px,2.6vw,28px);color:var(--soft);margin-bottom:8px}
+.next #slide p{color:var(--ice)}
+#slide h2{font-size:clamp(40px,7vw,84px)}
+#slide.big{text-align:center}#slide.big h2{font-size:clamp(76px,20vw,240px)}
+#slide ol{margin-top:clamp(18px,3vh,40px);display:grid;gap:clamp(10px,1.8vh,20px)}
+#slide li{display:grid;grid-template-columns:1.7em minmax(0,1fr);font-size:clamp(20px,3.1vw,38px);line-height:1.25;overflow-wrap:anywhere;animation:up .5s both}
+#slide li b{color:var(--coral)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 20px 18px}
+#pos{color:var(--soft);font-size:15px;text-align:center}
+dialog{border:0;border-radius:20px;background:var(--ink);color:#2b0a1f;padding:26px;max-width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:#1a0616cc}
+dialog p{margin:10px 0 20px;overflow-wrap:anywhere}
+dialog button{color:#2b0a1f}
+dialog h2{font-size:26px}
+@media(max-width:420px){#bar button{padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="home">
+<svg id="art" viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Fyrverkeri over snødekte hytter">
+<g id="stars" fill="#f7cfd6"></g><g id="works" stroke-linecap="round"></g>
+<path d="M0 300Q130 210 270 280T520 250T800 270V400H0Z" fill="#6b3a63"/>
+<path d="M0 340Q180 270 380 325T800 305V400H0Z" fill="#b592b5"/>
+<g id="trees" fill="#4a1c42"></g>
+<g id="cabins"></g>
+<path d="M0 372Q200 335 420 364T800 350V401H0Z" fill="#f3e6ee"/>
+</svg>
+<div class="wrap" id="create">
+<h1>Topp 5 på nyttårsaften</h1>
+<p>Alle skriver ned de fem tingene de er mest glade for i 2026, og fem de gleder seg til eller vil oppnå i 2027. Når alle har levert, ser dere svarene sammen.</p>
+<form id="cform" autocomplete="off" novalidate style="display:grid;gap:18px"><div><label for="party">Hva heter feiringen?</label><input id="party" maxlength="50" placeholder="Anders nyttårsfeiring"></div>
+<p id="cerr" role="alert" hidden>Gi feiringen et navn først.</p>
+<div class="row"><button class="main">Lag feiring og lenke</button></div></form>
+</div>
+<div class="wrap" id="host" hidden>
+<h1 id="pname"></h1>
+<p id="thanks" role="status" hidden></p>
+<section id="share"><div id="qr" role="img" aria-label="QR-kode til feiringen"></div><div><h2>Inviter gjestene</h2><p>Send lenken, eller la dem skanne koden.</p><button class="main" id="send">Del lenken</button></div><input id="link" readonly aria-label="Lenke til gjestene"></section>
+<p id="status" role="status"></p>
+<div class="row"><button id="write">Skriv mine lister</button><button class="main" id="start" disabled>Alle har levert, start visningen</button></div>
+<section><h2 id="count" style="font-size:22px;margin-bottom:12px">Ingen har levert ennå</h2><ul id="people"></ul></section>
+<div><button id="reset">Lag en ny feiring</button></div>
+</div>
+</main>
+<main id="sent" hidden><div class="wrap"><h1 id="sh" tabindex="-1"></h1><p id="sp" role="status"></p><div class="row"><button id="edit">Endre svarene mine</button></div></div></main>
+
+<form id="form" class="wrap" hidden autocomplete="off" novalidate>
+<p id="fparty" style="color:var(--soft);font-weight:700" hidden></p>
+<h1 id="ftitle" tabindex="-1"></h1>
+<div id="nameBox"><label for="name">Navnet ditt</label><input id="name" maxlength="40" placeholder="Ekte navn eller kallenavn"></div>
+<p id="hint"></p>
+<ol id="fields"></ol>
+<p id="err" role="alert" hidden></p>
+<div class="row"><button class="main" id="go"></button><button type="button" id="back"></button></div>
+</form>
+
+<section id="show" hidden aria-label="Visning">
+<div id="stage"><div id="slide" aria-live="polite"></div></div>
+<div id="bar"><button id="prev">Forrige</button><span id="pos"></span><button class="main" id="next">Neste</button></div>
+</section>
+
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><div class="row"><button class="main" id="yes"></button><button id="no">Avbryt</button></div></dialog>
+
+<script src="qrcode-1.4.4.js"></script><script src="peerjs-1.5.5.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),H=new URLSearchParams(location.hash.slice(1)),ROOM=/^[a-z0-9]{20,40}$/.test(H.get('fest')||'')?H.get('fest'):null,GUEST=!!ROOM,KEY='topp5-vert',DRAFT=GUEST?'topp5-utkast-'+ROOM:'topp5-utkast',MINE='topp5-svar-'+ROOM;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+const blank=()=>({id:null,step:0,name:'',a:['','','','',''],b:['','','','',''],at:0});
+
+const rnd=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>(b%36).toString(36)).join('');
+const five=v=>Array.from({length:5},(_,i)=>typeof v?.[i]==='string'?v[i].slice(0,140):'');
+let S={view:'home',pos:0,draft:load(DRAFT,null)||blank()};
+const show=(id,on)=>{$(id).hidden=!on};
+
+// The host's device holds the answers. Guests connect straight to it (WebRTC);
+// PeerJS only introduces the two devices to each other.
+let host=GUEST?null:load(KEY,null),localOk=true,line='';
+const list=()=>Object.entries(host?.all||{}).map(([id,e])=>({id,...e})).sort((x,y)=>x.at-y.at||(x.id<y.id?-1:1));
+const keep=()=>{localOk=store(KEY,host)};
+function put(id,e){if(e)host.all[id]=e;else delete host.all[id];keep();drawHome()}
+const peerOf=id=>new Peer(id,{debug:0,...window.TOPP5_PEER});
+const partyName=()=>GUEST?(H.get('navn')||'Nyttårsaften').slice(0,50):host.name;
+const guestLink=()=>location.href.split('#')[0]+'#fest='+host.room+'&navn='+encodeURIComponent(host.name);
+
+function receive(m,reply){
+  if(!m||typeof m!=='object'||!/^[a-z0-9]{8,40}$/.test(m.id)||typeof m.name!=='string'||!m.name.trim())return;
+  const old=Object.hasOwn(host.all,m.id)?host.all[m.id]:null,rev=Number(m.rev)||0;
+  if(!old&&Object.keys(host.all).length>=200)return;
+  if(!old||(old.rev||0)<rev)put(m.id,{name:m.name.trim().slice(0,40),a:five(m.a),b:five(m.b),at:old?old.at:Date.now(),rev});
+  if(localOk)reply({ok:rev});
+}
+let hostPeer,retry;
+function listen(){
+  clearTimeout(retry);hostPeer?.destroy();if(!host)return;
+  const p=hostPeer=peerOf(host.room);let dead=false;
+  const again=()=>{if(dead||p!==hostPeer)return;dead=true;line='Kobler til. Gjestene kan skrive så lenge, og svarene kommer når du er på nett.';drawStatus();retry=setTimeout(listen,5000)};
+  p.on('open',()=>{line='';drawStatus()});
+  p.on('connection',c=>{c.on('data',m=>receive(m,x=>c.send(x)));c.on('error',()=>{})});
+  p.on('disconnected',again);p.on('error',e=>{if(e.type!=='webrtc')again()});
+}
+let lock;const awake=async()=>{try{if(!GUEST&&host&&document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;awake();if(host&&(hostPeer?.disconnected||hostPeer?.destroyed))listen();if(GUEST)deliver()});
+
+// Guest: keep trying until the host's device has confirmed this exact version.
+let mine=GUEST?load(MINE,null):null,gp,trying=false;
+function deliver(){
+  if(!mine||mine.done||trying)return;trying=true;const m=mine;let over=false;
+  const p=gp=peerOf(undefined),end=()=>{if(over)return;over=true;clearTimeout(t);trying=false;p.destroy();if(!mine.done)setTimeout(deliver,mine===m?4000:0);drawSent()},t=setTimeout(end,20000);
+  p.on('error',end);p.on('disconnected',end);
+  p.on('open',()=>{const c=p.connect(ROOM,{reliable:true});
+    c.on('open',()=>c.send({id:m.id,name:m.name,a:m.a,b:m.b,rev:m.rev}));
+    c.on('data',x=>{if(x?.ok===m.rev&&mine===m){mine={...m,done:true};store(MINE,mine)}end()});
+    c.on('close',end);c.on('error',end)});
+}
+function drawSent(){
+  if(!mine)return;const d=mine.done;
+  $('sh').textContent=d?'Takk, '+mine.name+'!':'Sender svarene dine';
+  $('sp').textContent=d?'Svarene har kommet fram. Følg med på skjermen når alle har levert.':'Verten må ha siden sin åpen for å ta imot. Hold denne siden åpen, eller åpne lenken igjen senere, så sendes svarene av seg selv.';
+}
+
+function drawStatus(){
+  if(GUEST||!host)return;
+  $('status').textContent=!localOk?'Denne nettleseren lagrer ikke svarene. Ikke lukk siden, eller bruk et vanlig vindu i stedet for et privat.':line||'Klar til å ta imot svar. La denne siden stå åpen på skjermen dere skal se på.';
+}
+function drawHome(){
+  show('create',!host);show('host',!!host);if(!host)return;
+  $('pname').textContent=host.name;if($('link').value!==guestLink()){$('link').value=guestLink();const q=qrcode(0,'M');q.addData(guestLink());q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+  const p=list(),n=p.length;
+  $('count').textContent=n?n+' har levert':'Ingen har levert ennå';
+  $('start').disabled=!n;
+  $('people').replaceChildren(...p.map(e=>{
+    const li=el('li'),c=el('button','Endre'),x=el('button','Slett');li.append(el('span',e.name),c,x);
+    c.setAttribute('aria-label','Endre svarene til '+e.name);x.setAttribute('aria-label','Slett svarene til '+e.name);
+    c.onclick=()=>ask('Er du '+e.name+'?','Da får du se og endre svarene dine.','Ja, det er meg',()=>{S.draft={id:e.id,step:0,name:e.name,a:[...e.a],b:[...e.b],at:e.at};go('form')});
+    x.onclick=()=>ask('Slette svarene til '+e.name+'?','Begge listene blir borte for godt.','Slett',()=>put(e.id,null));
+    return li}));
+  const d=S.draft;$('write').textContent=!d.id&&(d.name||d.a.some(Boolean))?'Fortsett der du slapp':'Skriv mine lister';
+  drawStatus();
+}
+let onYes;
+function ask(t,p,y,f){$('dt').textContent=t;$('dp').textContent=p;$('yes').textContent=y;onYes=f;$('dlg').showModal()}
+$('yes').onclick=()=>{$('dlg').close();onYes()};$('no').onclick=()=>$('dlg').close();
+
+function go(v){
+  S.view=v;$('home').hidden=v!=='home';$('sent').hidden=v!=='sent';$('form').hidden=v!=='form';$('show').hidden=v!=='show';
+  if(v==='home')drawHome();if(v==='sent')drawSent();if(v==='form')drawForm();if(v==='show')drawSlide();scrollTo(0,0);
+}
+const saveDraft=()=>store(DRAFT,S.draft);
+function drawForm(){
+  const d=S.draft,k=d.step?'b':'a';
+  $('ftitle').textContent=d.step?'Topp 5 for 2027':'Topp 5 fra 2026';
+  $('hint').textContent=d.step?'Hva gleder du deg til, eller vil oppnå?':'Hva er du mest glad for i året som har gått? Nummer 1 er det beste.';
+  $('nameBox').hidden=!!d.step;show('fparty',GUEST);if(GUEST)$('fparty').textContent=partyName();$('name').value=d.name;$('err').hidden=true;
+  $('go').textContent=d.step?'Lever':'Videre til 2027';$('back').textContent=d.step?'Tilbake til 2026':'Avbryt';show('back',!GUEST||d.step||mine);
+  $('fields').replaceChildren(...d[k].map((v,i)=>{
+    const li=el('li'),t=el('textarea');t.id=k+i;t.rows=1;t.maxLength=140;t.value=v;t.setAttribute('aria-label','Nummer '+(i+1));t.enterKeyHint=i<4?'next':'done';
+    t.oninput=()=>{d[k][i]=t.value;saveDraft()};
+    t.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();i<4?$(k+(i+1)).focus():$('go').focus()}};
+    li.append(el('span',i+1,'n'),t);return li}));
+}
+$('name').oninput=()=>{S.draft.name=$('name').value;saveDraft()};
+$('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('a0').focus()}};
+const fail=(m,i)=>{$('err').textContent=m;$('err').hidden=false;$(i).focus()};
+$('form').onsubmit=ev=>{
+  ev.preventDefault();const d=S.draft,k=d.step?'b':'a',name=d.name.trim();
+  if(!name)return fail('Skriv navnet ditt først.','name');
+  if(!d.step&&list().some(e=>e.id!==d.id&&e.name.toLowerCase()===name.toLowerCase()))return fail('Noen som heter '+name+' har allerede levert. Legg til en bokstav fra etternavnet.','name');
+  if(!d[k].some(x=>x.trim()))return fail('Skriv minst én ting på lista.',k+'0');
+  if(!d.step){d.step=1;saveDraft();drawForm();scrollTo(0,0);$('ftitle').focus({preventScroll:true});return}
+  const id=d.id||rnd(16);
+  const clean=a=>five(a.map(x=>x.trim()));
+  S.draft=blank();saveDraft();
+  if(GUEST){mine={id,name,a:clean(d.a),b:clean(d.b),rev:Date.now()};store(MINE,mine);go('sent');deliver();return}
+  put(id,{name,a:clean(d.a),b:clean(d.b),at:d.at||Date.now(),rev:Date.now()});
+  $('thanks').textContent='Takk, '+name+'! Svarene dine er med.';$('thanks').hidden=false;go('home');
+};
+$('back').onclick=()=>{const d=S.draft;if(d.step){d.step=0;saveDraft();drawForm();scrollTo(0,0)}else{if(d.id){S.draft=blank();saveDraft()}go(GUEST?'sent':'home')}};
+$('write').onclick=()=>{$('thanks').hidden=true;go('form')};
+$('start').onclick=()=>{const p=list();ask('Har alle levert?',p.map(e=>e.name).join(', ')+'. Når dere starter, vises svarene for alle.','Start visningen',()=>{$('thanks').hidden=true;S.pos=0;go('show')})};
+
+const slides=()=>{const p=list();return[{y:2026},...p.map(e=>({y:2026,e})),{y:2027},...p.map(e=>({y:2027,e})),{y:2027,end:1}]};
+function drawSlide(){
+  const s=slides();S.pos=Math.max(0,Math.min(S.pos,s.length-1));const c=s[S.pos],b=$('slide'),late=c.y===2027;
+  $('show').classList.toggle('next',late);b.className=c.e||c.end?'':'big';b.replaceChildren();
+  if(c.end)b.append(el('h2','Godt nytt år!'),el('p','Måtte alt på listene gå i oppfyllelse.'));
+  else if(!c.e)b.append(el('p',late?'Dette gleder vi oss til':'Dette er vi glade for'),el('h2',c.y));
+  else{const ol=el('ol');c.e[late?'b':'a'].forEach((t,i)=>{if(!t)return;const li=el('li');li.style.animationDelay=ol.children.length*.12+'s';li.append(el('b',i+1),el('span',t));ol.append(li)});
+    b.append(el('p',late?'Gleder seg til eller vil oppnå i 2027':'Mest glad for i 2026'),el('h2',c.e.name),ol)}
+  $('pos').textContent=S.pos+1+' av '+s.length;$('prev').textContent=S.pos?'Forrige':'Lukk';$('next').textContent=c.end?'Ferdig':'Neste';$('stage').scrollTop=0;
+}
+const step=n=>{const l=slides().length;if(S.pos+n<0||S.pos+n>=l)return go('home');S.pos+=n;drawSlide()};
+$('next').onclick=()=>step(1);$('prev').onclick=()=>step(-1);
+addEventListener('keydown',e=>{if(S.view!=='show'||$('dlg').open)return;if(e.key==='ArrowRight'||e.key==='PageDown')step(1);else if((e.key==='ArrowLeft'||e.key==='PageUp')&&S.pos)step(-1);else if(e.key==='Escape')go('home')});
+
+$('edit').onclick=()=>{S.draft={id:mine.id,step:0,name:mine.name,a:[...mine.a],b:[...mine.b],at:0};go('form')};
+$('cform').onsubmit=e=>{e.preventDefault();const n=$('party').value.trim();show('cerr',!n);if(!n)return $('party').focus();host={room:rnd(24),name:n,all:{}};keep();go('home');listen();awake()};
+$('link').onclick=()=>$('link').select();
+const said=t=>{$('send').textContent=t;setTimeout(()=>$('send').textContent='Del lenken',2500)};
+$('send').onclick=async()=>{
+  const url=guestLink();
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:host.name,text:'Skriv topp 5-listene dine til '+host.name,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);said('Lenken er kopiert')}catch{$('link').select();said('Kopier lenken under')}
+};
+$('reset').onclick=()=>ask('Lage en ny feiring?','Alle svarene i '+host.name+' slettes, og den gamle lenken slutter å virke.','Slett og lag ny',()=>{hostPeer?.destroy();clearTimeout(retry);host=null;S.draft=blank();saveDraft();$('thanks').hidden=true;try{localStorage.removeItem(KEY)}catch{}$('party').value='';go('home')});
+addEventListener('hashchange',()=>location.reload());
+
+// Picture
+{let r=7;const R=()=>(r=r*16807%2147483647)/2147483647;
+$('stars').innerHTML=Array.from({length:60},()=>`<circle cx="${R()*800|0}" cy="${R()*240|0}" r="${(R()*1.3+.4).toFixed(1)}" opacity=".6"/>`).join('');
+$('works').innerHTML=[[400,120,100,'#ff7a66','#ffd3a8',22],[235,165,62,'#cfe6f2','#ffffff',16],[580,150,74,'#ff9fc0','#ffe3ec',18],[90,95,48,'#ffd3a8','#ff7a66',14],[715,85,46,'#cfe6f2','#ff9fc0',14]].map(([x,y,q,c,d,n])=>Array.from({length:n},(_,i)=>{const a=i/n*6.283,k=i%2?.68:1,p=(f,g=0)=>(x+Math.cos(a)*q*f*k).toFixed(1)+' '+(y+Math.sin(a)*q*f*k+g).toFixed(1);return`<path d="M${p(.25)}Q${p(.7)} ${p(1,q*.12)}" fill="none" stroke="${i%2?d:c}" stroke-width="${(q/26).toFixed(1)}"/><circle cx="${p(1.12,q*.16).split(' ')[0]}" cy="${p(1.12,q*.16).split(' ')[1]}" r="${(q/28).toFixed(1)}" fill="${d}"/>`}).join('')).join('');
+$('trees').innerHTML=[[60,1],[110,.75],[330,.9],[372,1.15],[520,.8],[700,1.1],[752,.85]].map(([x,s])=>`<path transform="translate(${x} 366)scale(${s})" d="M0-92Q8-66 20-56L11-57Q18-38 30-28L16-30Q22-12 36 0H-36Q-22-12-16-30L-30-28Q-18-38-11-57L-20-56Q-8-66 0-92Z"/>`).join('');
+$('cabins').innerHTML=[[170,1],[570,1.2]].map(([x,s])=>`<g transform="translate(${x} 368)scale(${s})"><path d="M0-50L50-82L100-50V0H0Z" fill="#8f2f3f"/><path d="M68-50L100-50V0H68Z" fill="#6f2135"/><path d="M70-104H84V-70H70Z" fill="#54182b"/><path d="M-12-46L50-90L112-46L106-38L50-76L-6-38Z" fill="#fff6f8"/><path d="M14-38H34V-18H14ZM76-38H92V-18H76Z" fill="#ffd38a"/><path d="M24-38V-18M14-28H34M84-38V-18M76-28H92" stroke="#54182b" stroke-width="2"/><path d="M44-34H60V0H44Z" fill="#54182b"/></g>`).join('')}
+
+if(GUEST){document.title=partyName();go(mine&&!S.draft.id&&!S.draft.name?'sent':'form');deliver()}else{go('home');if(host){listen();awake()}}
+}
+</script></body></html>
