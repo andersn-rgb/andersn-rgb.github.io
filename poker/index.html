@@ -54,7 +54,7 @@ dialog::backdrop{background:#1a0616cc}dialog button{color:#2b0a1f;margin-top:14p
 <div id="wait"><h2 id="wH"></h2><p id="wP"></p></div>
 <ol id="list" aria-label="Leaderboard"></ol>
 </main>
-<footer><span id="status" role="status"></span><span class="row" id="tools"><button id="done" hidden></button><button id="air"><svg width="20" height="18" viewBox="0 0 24 21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 15H2V2h20v13h-4"/><path d="M12 12l6 7H6z" fill="currentColor"/></svg> AirPlay</button><button id="inv"></button><button id="full"></button><button id="lang"></button></span></footer>
+<footer><span id="status" role="status"></span><span class="row" id="tools"><button id="done" hidden></button><button id="air"><svg width="20" height="18" viewBox="0 0 24 21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 15H2V2h20v13h-4"/><path d="M12 12l6 7H6z" fill="currentColor"/></svg> AirPlay</button><button id="inv"></button><button id="full"></button></span></footer>
 <dialog id="dlg" aria-labelledby="dH"><h2 id="dH"></h2><div id="qr" role="img" aria-label="QR"></div><div class="row"><button id="share"></button><button id="dX"></button></div></dialog>
 <dialog id="airD" aria-labelledby="aH"><h2 id="aH"></h2><ol id="aL"></ol><p id="aP"></p><button id="aX"></button></dialog>
 <script src="qrcode-1.4.4.js"></script><script src="peerjs-1.5.5.min.js"></script>
@@ -66,8 +66,7 @@ const $=i=>document.getElementById(i),fmt=n=>Number(n).toLocaleString(t('en-GB',
 const H=new URLSearchParams(location.hash.slice(1)),SECRET=/^[a-z0-9]{20,40}$/.test(H.get('send')||'')?H.get('send'):null,HOST=!!SECRET&&H.has('host'),TV=H.has('tv');
 // I iPhone-appen ligger siden i en ramme. HOST er mobilen som teller, TV er bildet som sendes til TV-en.
 let APP=null;try{APP=parent!==window&&parent.APP||null}catch{}
-let mine=null;try{mine=localStorage.getItem('poker-lang')}catch{}
-const no=()=>(mine||S?.l)==='no',t=(en,nb)=>no()?nb:en;
+const t=en=>en;
 let room=/^[a-f0-9]{32}$/.test(H.get('lag')||'')?H.get('lag'):null,S=null;
 const sha=s=>APP?APP.sha(s):sha0(s),sha0=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
 const n0=x=>typeof x==='number'&&isFinite(x)&&x>=0?x:null;
@@ -155,9 +154,8 @@ $('share').onclick=async()=>{const u=view();if(APP)return APP.share(u);try{if(na
 if(APP){$('done').hidden=false;$('done').onclick=()=>APP.close();addEventListener('message',e=>{if(e.source===parent&&HOST&&e.data?.state)feed(e.data.state)})}
 if(TV){$('tools').hidden=$('status').hidden=true;window.showState=s=>take(s)}
 $('dX').onclick=()=>$('dlg').close();$('aX').onclick=()=>$('airD').close();$('air').onclick=()=>$('airD').showModal();
-$('lang').onclick=()=>{mine=t('no','en');try{localStorage.setItem('poker-lang',mine)}catch{}words();draw(S)};
 function words(){
-  document.documentElement.lang=t('en','nb');const w={wH:['Waiting for the first update','Venter på første oppdatering'],wP:['The list appears here as soon as someone sends it from the counting page. Leave this page open.','Listen dukker opp her så snart noen sender den fra tellesiden. La siden stå åpen.'],potL:['Pot now','Potten nå'],inv:['QR code','QR-kode'],done:['Done','Ferdig'],share:['Send the link','Send lenken'],full:['Full screen','Fullskjerm'],lang:['Norsk','English'],dH:['Show on another device','Vis på en annen enhet'],dX:['Close','Lukk'],aX:['Close','Lukk'],aH:['Show on TV with AirPlay','Vis på TV med AirPlay'],aP:['Your device and the TV must be on the same Wi-Fi. Turn the phone sideways to fill the TV.','Enheten og TV-en må være på samme wifi. Legg mobilen på siden for å fylle TV-en.']};
+  const w={wH:['Waiting for the first update','Venter på første oppdatering'],wP:['The list appears here as soon as someone sends it from the counting page. Leave this page open.','Listen dukker opp her så snart noen sender den fra tellesiden. La siden stå åpen.'],potL:['Pot now','Potten nå'],inv:['QR code','QR-kode'],done:['Done','Ferdig'],share:['Send the link','Send lenken'],full:['Full screen','Fullskjerm'],dH:['Show on another device','Vis på en annen enhet'],dX:['Close','Lukk'],aX:['Close','Lukk'],aH:['Show on TV with AirPlay','Vis på TV med AirPlay'],aP:['Your device and the TV must be on the same Wi-Fi. Turn the phone sideways to fill the TV.','Enheten og TV-en må være på samme wifi. Legg mobilen på siden for å fylle TV-en.']};
   for(const k in w)$(k).textContent=t(...w[k]);$('status').textContent=t(...line);
   $('aL').innerHTML=t('<li>Open Control Center. On iPhone, swipe down from the top right corner. On Mac, click it in the menu bar.</li><li>Choose Screen Mirroring.</li><li>Choose your Apple TV or AirPlay TV.</li>','<li>Åpne Kontrollsenter. På iPhone sveiper du ned fra øverste høyre hjørne. På Mac klikker du på det i menylinjen.</li><li>Velg Skjermdeling.</li><li>Velg Apple TV-en eller TV-en med AirPlay.</li>')}
 addEventListener('hashchange',()=>location.reload());
