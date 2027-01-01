@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="nb"><head><meta charset="utf-8">
-<title>Topplisten</title>
+<html lang="en"><head><meta charset="utf-8">
+<title>Leaderboard</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="description" content="Direkte toppliste for pokerkvelden.">
+<meta name="description" content="Live leaderboard for the poker night.">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--sky:#35102e;--deep:#260a21;--ink:#fff1ec;--soft:#e3b9c4;--coral:#ff7a66;--ice:#cfe6f2;--line:#7d4a6d;--n:8}
@@ -34,7 +34,7 @@ main{align-self:start}
 #list li.off{opacity:.55}
 #wait{max-width:620px;margin:6vh auto;display:grid;gap:14px;font-size:20px}
 footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-block:12px 14px;color:var(--soft);font-size:15px}
-.row{display:flex;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}#air{display:inline-flex;align-items:center;gap:8px}dialog ol{list-style:decimal;padding-left:1.3em;display:grid;gap:8px;margin-top:14px}dialog p{margin-top:12px}
 button{font:inherit;font-weight:700;min-height:44px;padding:6px 18px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 :focus-visible{outline:3px solid var(--ice);outline-offset:3px}
 #sent{background:var(--ice);color:#2b0a1f;border-radius:16px;padding:14px 18px;font-weight:700;margin-bottom:12px}
@@ -47,26 +47,29 @@ dialog::backdrop{background:#1a0616cc}dialog button{color:#2b0a1f;margin-top:14p
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg id="sky" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="works" stroke-linecap="round"></g></svg>
-<header><h1 id="name">Topplisten</h1><div id="pot" hidden>Potten nå<b id="potN"></b><span id="potT"></span></div></header>
+<header><h1 id="name">Leaderboard</h1><div id="pot" hidden><span id="potL"></span><b id="potN"></b><span id="potT"></span></div></header>
 <main>
 <p id="sent" role="status" hidden></p>
-<div id="wait"><h2 id="wH">Venter på første oppdatering</h2><p id="wP">Listen dukker opp her så snart noen sender den fra Pokerbordet. La siden stå åpen.</p></div>
-<ol id="list" aria-label="Toppliste"></ol>
+<div id="wait"><h2 id="wH"></h2><p id="wP"></p></div>
+<ol id="list" aria-label="Leaderboard"></ol>
 </main>
-<footer><span id="status" role="status"></span><span class="row" id="tools"><button id="inv">QR-kode</button><button id="full">Fullskjerm</button></span></footer>
-<dialog id="dlg" aria-labelledby="dH"><h2 id="dH">Følg med på mobilen</h2><div id="qr" role="img" aria-label="QR-kode til topplisten"></div><button id="dX">Lukk</button></dialog>
+<footer><span id="status" role="status"></span><span class="row" id="tools"><button id="air"><svg width="20" height="18" viewBox="0 0 24 21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M6 15H2V2h20v13h-4"/><path d="M12 12l6 7H6z" fill="currentColor"/></svg> AirPlay</button><button id="inv"></button><button id="full"></button><button id="lang"></button></span></footer>
+<dialog id="dlg" aria-labelledby="dH"><h2 id="dH"></h2><div id="qr" role="img" aria-label="QR"></div><button id="dX"></button></dialog>
+<dialog id="airD" aria-labelledby="aH"><h2 id="aH"></h2><ol id="aL"></ol><p id="aP"></p><button id="aX"></button></dialog>
 <script src="qrcode-1.4.4.js"></script><script src="peerjs-1.5.5.min.js"></script>
 <script>
 {
 // Skjermene kobles direkte til hverandre (WebRTC). Den første skjermen er knutepunkt; faller den ut, tar en annen over.
 // Lenken fra Pokerbordet har en hemmelig nøkkel. Rommet er nøkkelens SHA-256, så de som bare har visningslenken, kan ikke endre listen.
-const $=i=>document.getElementById(i),fmt=n=>Number(n).toLocaleString('nb-NO',{maximumFractionDigits:2});
+const $=i=>document.getElementById(i),fmt=n=>Number(n).toLocaleString(t('en-GB','nb-NO'),{maximumFractionDigits:2});
 const H=new URLSearchParams(location.hash.slice(1)),SECRET=/^[a-z0-9]{20,40}$/.test(H.get('send')||'')?H.get('send'):null;
+let mine=null;try{mine=localStorage.getItem('poker-lang')}catch{}
+const no=()=>(mine||S?.l)==='no',t=(en,nb)=>no()?nb:en;
 let room=/^[a-f0-9]{32}$/.test(H.get('lag')||'')?H.get('lag'):null,S=null;
 const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
 const n0=x=>typeof x==='number'&&isFinite(x)&&x>=0?x:null;
 const clean=s=>{if(!s||typeof s!=='object'||!n0(s.t)||s.t>Date.now()+864e5||!Array.isArray(s.p))return null;
-  return{t:s.t,n:String(s.n||'Pokerkveld').slice(0,50),p:s.p.slice(0,60).filter(Array.isArray).map(r=>[String(r[0]).slice(0,30),String(r[1]||'?').slice(0,30),n0(r[2]),n0(r[3]),r[4]?1:0]),k:Array.isArray(s.k)&&n0(s.k[0])!=null?[n0(s.k[0]),n0(s.k[1])||0]:null,m:n0(s.m)}};
+  return{t:s.t,n:String(s.n||'Poker').slice(0,50),p:s.p.slice(0,60).filter(Array.isArray).map(r=>[String(r[0]).slice(0,30),String(r[1]||'?').slice(0,30),n0(r[2]),n0(r[3]),r[4]?1:0]),k:Array.isArray(s.k)&&n0(s.k[0])!=null?[n0(s.k[0]),n0(s.k[1])||0]:null,m:n0(s.m),l:s.l==='no'?'no':'en'}};
 const key=()=>'poker-'+room;
 const save=()=>{try{localStorage.setItem(key(),JSON.stringify(S))}catch{}};
 const view=()=>location.href.split('#')[0]+'#lag='+room;
@@ -74,12 +77,12 @@ function take(s){s=clean(s);if(!s||(S&&s.t<=S.t))return false;const old=S;S=s;sa
 
 /* visning */
 const order=s=>s.p.map(([id,name,total,at,out])=>({id,name,total,at,out})).sort((a,b)=>a.out-b.out||(b.total??-1)-(a.total??-1)||(a.at||0)-(b.at||0));
-const ago=at=>{const m=Math.max(0,Math.floor((Date.now()-at)/6e4));return m<1?'akkurat nå':m<60?m+' min siden':Math.floor(m/60)+' t '+m%60+' min siden'};
+const ago=at=>{const m=Math.max(0,Math.floor((Date.now()-at)/6e4));return m<1?t('just now','akkurat nå'):m<60?m+t(' min ago',' min siden'):Math.floor(m/60)+t(' h ',' t ')+m%60+t(' min ago',' min siden')};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,li=new Map;
-function roll(el,to){const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(from===to||calm){el.textContent=fmt(to);return}const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/1200),e=1-(1-k)**3;el.textContent=fmt(k<1?Math.round(from+(to-from)*e):to);if(k<1)el._r=requestAnimationFrame(f)};el._r=requestAnimationFrame(f)}
+function roll(el,to){const from=el._v??to;el._v=to;cancelAnimationFrame(el._r);if(from===to||calm){el.textContent=fmt(to);return}const t0=performance.now(),f=z=>{const k=Math.min(1,(z-t0)/1200),e=1-(1-k)**3;el.textContent=fmt(k<1?Math.round(from+(to-from)*e):to);if(k<1)el._r=requestAnimationFrame(f)};el._r=requestAnimationFrame(f)}
 function draw(old){
   $('wait').hidden=!!S;if(!S)return;
-  $('name').textContent=S.n;document.title=S.n;
+  if(old!==S)words();$('name').textContent=S.n;document.title=S.n;
   const L=order(S),was=old?new Map(order(old).filter(p=>p.total!=null&&!p.out).map((p,i)=>[p.id,i])):new Map,top=Math.max(1,...L.map(p=>p.out?0:p.total||0));
   document.documentElement.style.setProperty('--n',Math.max(5,L.length));
   const y=new Map;for(const[id,e]of li)y.set(id,e.getBoundingClientRect().top);
@@ -88,9 +91,9 @@ function draw(old){
     let e=li.get(p.id);
     if(!e){e=document.createElement('li');e.innerHTML='<i class="bar"></i><span class="r"></span><span class="nm"><span></span><small></small></span><span class="t"><span class="mv"></span><span class="v"></span></span>';li.set(p.id,e)}
     const q=s=>e.querySelector(s),on=p.total!=null&&!p.out,d=on&&was.has(p.id)?was.get(p.id)-i:0;
-    q('.r').textContent=on?i+1:'–';q('.nm span').textContent=p.name;e._at=on?p.at:0;q('small').textContent=p.out?'Ute av spillet':'';
+    q('.r').textContent=on?i+1:'–';q('.nm span').textContent=p.name;e._at=on?p.at:0;q('small').textContent=p.out?t('Out of the game','Ute av spillet'):'';
     q('.bar').style.transform=`scaleX(${on?p.total/top:0})`;
-    if(on)roll(q('.v'),p.total);else{cancelAnimationFrame(q('.v')._r);q('.v')._v=undefined;q('.v').textContent=p.out?'Ute':'–'}
+    if(on)roll(q('.v'),p.total);else{cancelAnimationFrame(q('.v')._r);q('.v')._v=undefined;q('.v').textContent=p.out?t('Out','Ute'):'–'}
     q('.mv').textContent=d>0?'▲ '+d:d<0?'▼ '+-d:'';q('.mv').classList.toggle('dn',d<0);
     e.classList.toggle('off',!!p.out);
     if(d>0){e.classList.add('up');clearTimeout(e._u);e._u=setTimeout(()=>e.classList.remove('up'),5000)}
@@ -98,24 +101,24 @@ function draw(old){
   if(!calm)for(const[id,e]of li)if(y.has(id)){const d=y.get(id)-e.getBoundingClientRect().top;if(d)e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:1200,easing:'cubic-bezier(.3,.9,.3,1)'})}
   tick()}
 function tick(){
-  if(!S)return;for(const e of li.values())if(e._at)e.querySelector('small').textContent='telt '+ago(e._at);
+  if(!S)return;for(const e of li.values())if(e._at)e.querySelector('small').textContent=t('counted ','telt ')+ago(e._at);
   const on=S.p.filter(r=>r[2]!=null&&!r[4]),avg=on.reduce((a,r)=>a+r[2],0)/(on.length||1),lim=S.m??avg/2;
   const big=!!S.k&&S.k[0]>0&&S.k[0]>=lim&&Date.now()-S.k[1]<6e5;
   $('pot').hidden=!big;if(big){roll($('potN'),S.k[0]);$('potT').textContent=ago(S.k[1])}}
 setInterval(tick,5000);
 
 /* forbindelse */
-let peer,conns=new Set,timer,gen=0,line='',delivered=false;
-const say=t=>{line=t;$('status').textContent=t};
+let peer,conns=new Set,timer,gen=0,line=['',''],delivered=false;
+const say=(en,nb)=>{line=[en,nb];$('status').textContent=t(en,nb)};
 const mk=id=>new Peer(id,{debug:0,...window.POKER_PEER});
 const retry=(g,ms)=>{if(g!==gen)return;gen++;try{peer?.destroy()}catch{}conns.clear();clearTimeout(timer);timer=setTimeout(start,ms)};
 const cast=()=>{for(const c of conns)if(c.open)c.send({s:S})};
 function start(){SECRET?join():hub()}
 function hub(){
   const g=++gen,p=peer=mk(room);
-  p.on('open',()=>{if(g===gen)say('Klar. La siden stå åpen.')});
-  p.on('error',e=>{if(g!==gen)return;if(e.type==='unavailable-id'){p.destroy();join()}else if(e.type!=='webrtc'&&e.type!=='peer-unavailable'){say('Kobler til …');retry(g,5000)}});
-  p.on('disconnected',()=>{if(g===gen){say('Mistet nettet. Kobler til igjen …');retry(g,4000)}});
+  p.on('open',()=>{if(g===gen)say('Ready. Leave this page open.','Klar. La siden stå åpen.')});
+  p.on('error',e=>{if(g!==gen)return;if(e.type==='unavailable-id'){p.destroy();join()}else if(e.type!=='webrtc'&&e.type!=='peer-unavailable'){say('Connecting …','Kobler til …');retry(g,5000)}});
+  p.on('disconnected',()=>{if(g===gen){say('Lost the connection. Reconnecting …','Mistet nettet. Kobler til igjen …');retry(g,4000)}});
   p.on('connection',c=>{conns.add(c);const bye=()=>conns.delete(c);c.on('close',bye);c.on('error',bye);
     c.on('open',()=>{if(S)c.send({s:S})});
     c.on('data',async m=>{if(!m||typeof m!=='object')return;if(m.ping)return c.send({pong:1});
@@ -125,29 +128,34 @@ function join(){
   const end=ms=>{clearInterval(beat);clearTimeout(lim);if(g===gen){if(SECRET&&!delivered)note(false);retry(g,ms??1000+Math.random()*3000)}},lim=setTimeout(end,15000);
   p.on('error',()=>end());p.on('disconnected',()=>end());
   p.on('open',()=>{const c=p.connect(room,{reliable:true});
-    c.on('open',()=>{clearTimeout(lim);seen=Date.now();if(SECRET)c.send({key:SECRET,s:S});else say('Klar. La siden stå åpen.');
+    c.on('open',()=>{clearTimeout(lim);seen=Date.now();if(SECRET)c.send({key:SECRET,s:S});else say('Ready. Leave this page open.','Klar. La siden stå åpen.');
       beat=setInterval(()=>{if(Date.now()-seen>25000)return end(500);c.send({ping:1})},8000)});
     c.on('data',m=>{seen=Date.now();if(m?.s)take(m.s);if(m?.ok&&SECRET){delivered=true;note(true)}});
     c.on('close',()=>end());c.on('error',()=>end())})}
-function note(ok){$('sent').hidden=false;$('sent').className=ok?'':'wait';$('sent').textContent=ok?'Sendt til skjermen. Du kan lukke denne siden.':'Finner ingen åpen skjerm ennå. Åpne topplisten på skjermen, så sendes den av seg selv så lenge denne siden er åpen.'}
+function note(ok){$('sent').hidden=false;$('sent').className=ok?'':'wait';$('sent').textContent=ok?t('Sent to the screen. You can close this page.','Sendt til skjermen. Du kan lukke denne siden.'):t('No open screen found yet. Open the leaderboard on the screen, and it is sent automatically while this page stays open.','Finner ingen åpen skjerm ennå. Åpne topplisten på skjermen, så sendes den av seg selv så lenge denne siden er åpen.')}
 
 let lock;const awake=async()=>{try{if(document.visibilityState==='visible')lock=await navigator.wakeLock?.request('screen')}catch{}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!room)return;awake();tick();if(!peer||peer.disconnected||peer.destroyed){clearTimeout(timer);start()}});
 $('full').hidden=!document.documentElement.requestFullscreen;
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
 $('inv').onclick=()=>{const q=qrcode(0,'M');q.addData(view());q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true});$('dlg').showModal()};
-$('dX').onclick=()=>$('dlg').close();
+$('dX').onclick=()=>$('dlg').close();$('aX').onclick=()=>$('airD').close();$('air').onclick=()=>$('airD').showModal();
+$('lang').onclick=()=>{mine=t('no','en');try{localStorage.setItem('poker-lang',mine)}catch{}words();draw(S)};
+function words(){
+  document.documentElement.lang=t('en','nb');const w={wH:['Waiting for the first update','Venter på første oppdatering'],wP:['The list appears here as soon as someone sends it from the counting page. Leave this page open.','Listen dukker opp her så snart noen sender den fra tellesiden. La siden stå åpen.'],potL:['Pot now','Potten nå'],inv:['QR code','QR-kode'],full:['Full screen','Fullskjerm'],lang:['Norsk','English'],dH:['Follow on your phone','Følg med på mobilen'],dX:['Close','Lukk'],aX:['Close','Lukk'],aH:['Show on TV with AirPlay','Vis på TV med AirPlay'],aP:['Your device and the TV must be on the same Wi-Fi. Turn the phone sideways to fill the TV.','Enheten og TV-en må være på samme wifi. Legg mobilen på siden for å fylle TV-en.']};
+  for(const k in w)$(k).textContent=t(...w[k]);$('status').textContent=t(...line);
+  $('aL').innerHTML=t('<li>Open Control Center. On iPhone, swipe down from the top right corner. On Mac, click it in the menu bar.</li><li>Choose Screen Mirroring.</li><li>Choose your Apple TV or AirPlay TV.</li>','<li>Åpne Kontrollsenter. På iPhone sveiper du ned fra øverste høyre hjørne. På Mac klikker du på det i menylinjen.</li><li>Velg Skjermdeling.</li><li>Velg Apple TV-en eller TV-en med AirPlay.</li>')}
 addEventListener('hashchange',()=>location.reload());
 
 $('works').innerHTML=[[400,120,100,'#ff7a66','#ffd3a8',22],[180,150,70,'#cfe6f2','#ffffff',16],[640,130,80,'#ff9fc0','#ffe3ec',18]].map(([x,y,q,c,d,n])=>Array.from({length:n},(_,i)=>{const a=i/n*6.283,k=i%2?.68:1,p=(f,g=0)=>(x+Math.cos(a)*q*f*k).toFixed(1)+' '+(y+Math.sin(a)*q*f*k+g).toFixed(1);return`<path d="M${p(.25)}Q${p(.7)} ${p(1,q*.12)}" fill="none" stroke="${i%2?d:c}" stroke-width="${(q/26).toFixed(1)}"/>`}).join('')).join('');
 
 (async()=>{
   if(SECRET)room=await sha(SECRET);
-  if(!room){$('wH').textContent='Lenken mangler pokerlaget';$('wP').textContent='Åpne lenken du har fått, eller skann QR-koden på nytt.';$('tools').hidden=true;return}
+  if(!room){$('wH').textContent=t('This link is missing its game','Lenken mangler pokerlaget');$('wP').textContent=t('Open the link you were given, or scan the QR code again.','Åpne lenken du har fått, eller skann QR-koden på nytt.');$('tools').hidden=true;return}
   if(SECRET){$('tools').hidden=true;try{const b=atob((H.get('d')||'').replace(/-/g,'+').replace(/_/g,'/'));S=clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0)))))}catch{}
-    if(!S){$('wH').textContent='Lenken er ødelagt';$('wP').textContent='Gå tilbake til Pokerbordet og send på nytt.';return}
-    $('sent').hidden=false;$('sent').className='wait';$('sent').textContent='Sender til skjermen …'}
+    if(!S){$('wH').textContent=t('This link is broken','Lenken er ødelagt');$('wP').textContent=t('Go back to the counting page and send again.','Gå tilbake til tellesiden og send på nytt.');return}
+    $('sent').hidden=false;$('sent').className='wait';$('sent').textContent=t('Sending to the screen …','Sender til skjermen …')}
   else try{S=clean(JSON.parse(localStorage.getItem(key())))}catch{}
-  draw();say(SECRET?'':'Kobler til …');awake();start()})();
+  draw();SECRET||say('Connecting …','Kobler til …');words();awake();start()})();
 }
 </script></body></html>
